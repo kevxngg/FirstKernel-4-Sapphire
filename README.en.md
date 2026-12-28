@@ -4,7 +4,7 @@
 
 Linux **6.18.68** kernel for the **Redmi Note 13 4G** (`sapphire` / `sapphiren`, Snapdragon 685).
 
-It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, the creator of FirstKernel, who adapted it to 6.18 for this phone. This fork adds fixes and more root options. The original documentation (source layout, drivers and the 5.15 version) is in [README-FirstKernel.md](README-FirstKernel.md).
+It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, the creator of FirstKernel, who adapted it to 6.18 for this phone. This fork adds fixes and more root options. The original documentation (source layout and drivers) is in [README-FirstKernel.md](README-FirstKernel.md).
 
 **Links:** [Root managers](#root-managers) · [Known issues](#known-issues) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
@@ -19,7 +19,7 @@ It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKe
 - `rpm_master_stat` is removed: reading its statistics rebooted the phone.
 - `wlan` and other Qualcomm modules: memory leaks, reference leaks and wrong error checks fixed.
 - `qrtr`: more simultaneous lookups, and waiting programs no longer hang when the table is full.
-- `qseecom` and `mem_buf`: secure memory and version detection work as on 5.15. The fingerprint and the screen lock depend on them.
+- `qseecom` and `mem_buf`: secure memory and version detection fixed. The fingerprint and the screen lock depend on them.
 
 **Display and touch**
 - High brightness levels and dimming of the sapphire panel. The panel tells the Xiaomi display layer when it sleeps, wakes or changes refresh rate.
@@ -50,7 +50,7 @@ The manager is the app that grants root and installs modules. The app and the ke
 
 ## Known issues
 
-- **NFC on phones without it:** the ROM's NFC service crashes once on every boot. It also happened on 5.15 and nothing else is affected.
+- **Version without NFC:** some ROMs try to start NFC even if the phone does not have it, and that service crashes once at boot. Nothing else is affected.
 - **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
 
 If you find another one, open an [issue](../../issues) with your ROM, the root variant and the steps to repeat it.

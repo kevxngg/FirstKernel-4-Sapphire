@@ -4,7 +4,7 @@
 
 Kernel Linux **6.18.68** para el **Redmi Note 13 4G** (`sapphire` / `sapphiren`, Snapdragon 685).
 
-Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código, controladores y versión 5.15) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
+Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
 
 **Enlaces:** [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
@@ -19,7 +19,7 @@ Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKern
 - Se quita `rpm_master_stat`: leer sus estadísticas reiniciaba el teléfono.
 - `wlan` y otros módulos de Qualcomm: corregidas fugas de memoria y de referencias, y comprobaciones de errores mal hechas.
 - `qrtr`: admite más consultas a la vez, y los programas que esperan ya no se quedan bloqueados cuando la tabla se llena.
-- `qseecom` y `mem_buf`: la memoria segura y la detección de versión funcionan como en 5.15. De ellas dependen la huella y el bloqueo de pantalla.
+- `qseecom` y `mem_buf`: corregidas la memoria segura y la detección de versión. De ellas dependen la huella y el bloqueo de pantalla.
 
 **Pantalla y táctil**
 - Niveles de brillo alto y atenuación del panel de sapphire. El panel avisa a la capa de pantalla de Xiaomi cuando se apaga, se enciende o cambia de frecuencia.
@@ -50,7 +50,7 @@ El gestor es la app con la que das permisos de root e instalas módulos. La app 
 
 ## Fallos conocidos
 
-- **NFC en teléfonos que no lo tienen:** el servicio de NFC de la ROM falla una vez en cada arranque. También pasaba con 5.15 y no afecta a nada más.
+- **Versión sin NFC:** algunas ROM intentan iniciar el NFC aunque el teléfono no lo tenga, y ese servicio falla una vez al arrancar. No afecta a nada más.
 - **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
 
 Si encuentras otro, abre un [issue](../../issues) con tu ROM, la variante de root y los pasos para repetirlo.
