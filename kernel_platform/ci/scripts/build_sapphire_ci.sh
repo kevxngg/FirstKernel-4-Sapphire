@@ -2,11 +2,11 @@
 # FirstKernel 6.18 for sapphire/sapphiren: full build + AnyKernel3 zip.
 #
 #   WS_ROOT          kernel_platform/ (default: two levels above this script)
-#   VARIANT          kowsu (default) | ksunext | sukisu | ksu | noksu
+#   VARIANT          kowsu (default) | ksunext | sukisu | ksu | bakasu | noksu
 #   STAGE            all (default) | gki | modules   (split for GitHub runners)
 #   LTO_MODE         thin (default) | full | none
 #   LOCALVERSION     default: the tree's (-FirstKernel-kevxngg)
-#   SUKISU_REF KSUNEXT_REF KSU_REF   branch/tag/commit (default: pinned below)
+#   SUKISU_REF KSUNEXT_REF KSU_REF BAKASU_REF   branch/tag/commit (default: pinned below)
 #   KOWSU_REF        KowSU (KOWX712/KernelSU) branch/tag/commit (default: pinned below)
 #   CLANG_BIN KBUILD_TOOLS_BIN MAKE43_BIN   toolchain (see .github/actions)
 set -euo pipefail
@@ -24,6 +24,7 @@ J=$BUILD_JOBS
 # This tree exports security_*_with_policy() (added for BakaSU's SELinux hiding); KowSU and SukiSU
 # keep static copies with the same names, so give their copies names of their own.
 rename_policy_helpers(){
+  [ -f "$1" ] || return 0	# BakaSU: another layout, made for these exports
   grep -q "security_context_to_sid_with_policy" "$COMMON/security/selinux/include/security.h" || return 0
   sed -i -E 's/\b(security_(context_to_sid|sid_to_context|compute_av_user)_with_policy)\b/ksu_\1/g' "$1"
 }
@@ -57,6 +58,8 @@ case "$VARIANT" in
   sukisu)  clone_ksu "$WS_ROOT/SukiSU-Ultra" https://github.com/SukiSU-Ultra/SukiSU-Ultra.git "${SUKISU_REF:-4d2be9208}" ;;
   ksunext) clone_ksu "$WS_ROOT/KernelSU-Next" https://github.com/KernelSU-Next/KernelSU-Next.git "${KSUNEXT_REF:-5f62366c8}" ;;
   ksu)     clone_ksu "$WS_ROOT/KernelSU" https://github.com/tiann/KernelSU.git "${KSU_REF:-a3958a6a5}" ;;
+  # with SUSFS; the tree's own copy (BakaSU/, 2026-12-04) is only the stub of noksu
+  bakasu)  clone_ksu "$WS_ROOT/BakaSU-src" https://github.com/Baka-SU/BakaSU.git "${BAKASU_REF:-177b0144}" ;;
 esac
 
 # ---- GKI + soc + techpacks (the port's pipeline); its tapas zip is skipped
@@ -134,7 +137,7 @@ python3 "$CI_ROOT/scripts/build_vendor_dlkm_ci.py" "${COMMONARGS[@]}" \
 
 step "AnyKernel3 zip"
 KREL=$(cat "$OUT/include/config/kernel.release")
-case "$VARIANT" in kowsu) VL="KowSU" ;; sukisu) VL="SukiSU-Ultra" ;; ksunext) VL="KernelSU-Next" ;; ksu) VL="KernelSU" ;; *) VL="NoKSU" ;; esac
+case "$VARIANT" in kowsu) VL="KowSU" ;; sukisu) VL="SukiSU-Ultra" ;; ksunext) VL="KernelSU-Next" ;; ksu) VL="KernelSU" ;; bakasu) VL="BakaSU" ;; *) VL="NoKSU" ;; esac
 AK=$W/ak3; cp -a "$CI_ROOT/ak3_template" "$AK"; rm -rf "$AK/boot-files" "$AK/banner"
 cp -f "$SAPP/anykernel.sh" "$AK/anykernel.sh"
 sed -i "s|^kernel\.string=.*|kernel.string=${KREL} (${VL}) for sapphire|" "$AK/anykernel.sh"
