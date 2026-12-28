@@ -4,6 +4,8 @@ Linux **6.18.68** kernel for the **Redmi Note 13 4G** (`sapphire` / `sapphiren`,
 
 It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, who created the kernel and ported it to 6.18. This fork adds fixes, more root options and tests on a real phone. The original documentation (source layout, drivers, the 5.15 tree) is in [README-FirstKernel.md](README-FirstKernel.md).
 
+**Links:** [Download the kernel](../../actions/workflows/build-sapphire.yml) · [Root manager apps](#variants) · [How to install](#install) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
+
 ## Changes in this fork
 
 **Memory**
@@ -33,14 +35,16 @@ Some of these fixes come from other public forks and were reviewed before being 
 
 The manager app and the kernel must use the same KernelSU protocol. With another version the app asks for an update and works with limits.
 
-| Variant | Manager app | Status |
-|---|---|---|
-| `kowsu` (default) | KowSU 3.3.2-47 (32814) | Tested on the phone |
-| `ksunext` | KernelSU-Next v3.4.2 | Not tested on the phone yet |
-| `sukisu` | SukiSU v3.0.0 | Not tested on the phone yet |
-| `ksu` | KernelSU v3.3.2 | Not tested on the phone yet |
-| `bakasu` | BakaSU v1.0.0, with SUSFS 2.4.0 | Not tested on the phone yet |
-| `noksu` | none | Not tested on the phone yet |
+| Variant | Manager app | Download the app | Status |
+|---|---|---|---|
+| `kowsu` (default) | [KowSU](https://github.com/KOWX712/KernelSU) 3.3.2-47 (32814) | [build 32814](https://github.com/KOWX712/KernelSU/actions/runs/52273005831) (`manager` file, GitHub login) or the [Telegram channel](https://t.me/kowsu_build) | Tested on the phone |
+| `ksunext` | [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) v3.4.2 | [v3.4.2](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | Not tested on the phone yet |
+| `sukisu` | [SukiSU](https://github.com/SukiSU-Nova/SukiSU-Nova) v3.0.0 | [v3.0.0](https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0) | Not tested on the phone yet |
+| `ksu` | [KernelSU](https://github.com/tiann/KernelSU) v3.3.2 | [v3.3.2](https://github.com/tiann/KernelSU/releases/tag/v3.3.2) | Not tested on the phone yet |
+| `bakasu` | [BakaSU](https://github.com/Baka-SU/BakaSU) v1.0.0, with SUSFS 2.4.0 | [v1.0.0](https://github.com/Baka-SU/BakaSU/releases/tag/v1.0.0) | Not tested on the phone yet |
+| `noksu` | none | | Not tested on the phone yet |
+
+Where there are several files, choose the one for `arm64-v8a`. Install only the app of the variant you use, and do not use its "Install" button: the root is already in the kernel.
 
 ## Tests
 
