@@ -4,7 +4,7 @@
 
 Linux **6.18.68** kernel for the **Redmi Note 13 4G** (`sapphire` / `sapphiren`, Snapdragon 685).
 
-It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, who created the kernel and ported it to 6.18. This fork adds fixes and more root options. The original documentation (source layout, drivers and the 5.15 version) is in [README-FirstKernel.md](README-FirstKernel.md).
+It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, the creator of FirstKernel, who adapted it to 6.18 for this phone. This fork adds fixes and more root options. The original documentation (source layout, drivers and the 5.15 version) is in [README-FirstKernel.md](README-FirstKernel.md).
 
 **Links:** [Root managers](#root-managers) · [Known issues](#known-issues) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
