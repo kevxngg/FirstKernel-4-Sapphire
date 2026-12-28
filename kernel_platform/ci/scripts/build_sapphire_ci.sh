@@ -29,8 +29,8 @@ rename_policy_helpers(){
   sed -i -E 's/\b(security_(context_to_sid|sid_to_context|compute_av_user)_with_policy)\b/ksu_\1/g' "$1"
 }
 if [ "$VARIANT" = kowsu ]; then
-  # Pinned: manager 3.3.0-101 (32703) is built from this commit, and it supports android17-6.18.
-  KOWSU_REF="${KOWSU_REF:-9e5e33a2767643b63b706f55680cc16f8f4b0ba1}"
+  # Pinned: the commit manager 3.3.2-47 (32814) is built from.
+  KOWSU_REF="${KOWSU_REF:-3bc5c7c93bf6280c4af1d112291b6569ef272ed5}"
   KS=$WS_ROOT/KowSU
   if [ ! -d "$KS/kernel" ]; then
     git init -q "$KS"
