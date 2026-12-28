@@ -5,7 +5,7 @@
 #   VARIANT          kowsu (default) | sukisu | noksu
 #   STAGE            all (default) | gki | modules   (split for GitHub runners)
 #   LTO_MODE         thin (default) | full | none
-#   LOCALVERSION     default: the tree's (-FirstKernel)
+#   LOCALVERSION     default: the tree's (-Kevxngg)
 #   SUKISU_REF       SukiSU-Ultra branch/tag/commit (default: main)
 #   KOWSU_REF        KowSU (KOWX712/KernelSU) branch/tag/commit (default: pinned below)
 #   CLANG_BIN KBUILD_TOOLS_BIN MAKE43_BIN   toolchain (see .github/actions)
@@ -135,7 +135,7 @@ sed -i "s|^kernel\.string=.*|kernel.string=${KREL} (${VL}) for sapphire|" "$AK/a
 cp -f "$OUT/arch/arm64/boot/Image" "$W/stage1_modules.tar.gz" "$W/vendor_dlkm.img" "$AK/"
 printf '%s\n' "========================================" "  ${KREL}" "  ${VL} - Redmi Note 13 4G (sapphire/sapphiren)" "========================================" > "$AK/banner"
 OUTD=$WS_ROOT/out-release; mkdir -p "$OUTD"
-ZIP="FirstKernel-${KREL%%-*}-${VL}-sapphire-$(date -u +%Y%m%d).zip"
+ZIP="Kevxngg-Kernel-${KREL%%-*}-${VL}-sapphire-$(date -u +%Y%m%d).zip"
 rm -f "$OUTD/$ZIP"; (cd "$AK" && zip -qr9 "$OUTD/$ZIP" . -x '*.git*')
 (cd "$OUTD" && sha256sum "$ZIP" | tee -a SHA256SUMS)
 echo "=== DONE: $OUTD/$ZIP ==="

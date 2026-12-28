@@ -1,4 +1,4 @@
-name: Build FirstKernel 6.18 (sapphire)
+name: Build Kevxngg Kernel 6.18 (sapphire)
 
 on:
   workflow_dispatch:
@@ -128,7 +128,7 @@ jobs:
           bash ws/kernel_platform/ci/scripts/build_sapphire_ci.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: FirstKernel-6.18-${{ matrix.variant }}-sapphire
+          name: Kevxngg-Kernel-6.18-${{ matrix.variant }}-sapphire
           path: |
             ws/kernel_platform/out-release/*.zip
             ws/kernel_platform/out-release/SHA256SUMS

@@ -3,7 +3,7 @@
 
 ### AnyKernel setup
 properties() { '
-kernel.string=FirstKernel 6.18 for sapphire
+kernel.string=Kevxngg Kernel 6.18 for sapphire
 do.devicecheck=1
 do.modules=0
 do.systemless=0
@@ -316,4 +316,4 @@ for VBM_PART in "vbmeta$SLOT" "vbmeta_system$SLOT"; do
   fi
 done
 
-ui_print "- FirstKernel 6.18 for sapphire installed. Reboot to system."
+ui_print "- Kevxngg Kernel 6.18 for sapphire installed. Reboot to system."

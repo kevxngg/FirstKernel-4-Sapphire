@@ -26,7 +26,7 @@ OUT_DIR="${OUT_DIR:-$WS_ROOT/out-release}"
 
 VARIANT="${VARIANT:-bakasu}"
 LTO_MODE="${LTO_MODE:-full}"
-LOCALVERSION="${LOCALVERSION:--FirstKernel}"
+LOCALVERSION="${LOCALVERSION:--Kevxngg}"
 STAGE="${STAGE:-all}"
 # Kernel version from the Makefile (ACK updates change it); both stages check it
 KV="$(awk '/^VERSION =/{v=$3} /^PATCHLEVEL =/{p=$3} /^SUBLEVEL =/{s=$3} END{print v"."p"."s}' "$COMMON/Makefile")"
