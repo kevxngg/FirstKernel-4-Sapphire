@@ -28,6 +28,7 @@ VARIANT="${VARIANT:-bakasu}"
 LTO_MODE="${LTO_MODE:-full}"
 LOCALVERSION="${LOCALVERSION:--FirstKernel}"
 STAGE="${STAGE:-all}"
+# Kernel version from the Makefile (ACK updates change it); both stages check it
 KV="$(awk '/^VERSION =/{v=$3} /^PATCHLEVEL =/{p=$3} /^SUBLEVEL =/{s=$3} END{print v"."p"."s}' "$COMMON/Makefile")"
 if [ "$LOCALVERSION" = "-android17-8-gauto" ] || [ "$LOCALVERSION" = "-android17-8" ]; then
   GSHA="$(git -C "$WS_ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo '000000000000')"
@@ -104,10 +105,11 @@ mkdir -p "$PAYLOAD" "$TPMODS" "$LOGDIR"
 
 case "$VARIANT" in
   bakasu) VAR_LABEL="BakaSU-SUSFS" ;;
+  kowsu)  VAR_LABEL="KowSU" ;;
   sukisu) VAR_LABEL="SukiSU-Ultra" ;;
   noksu)  VAR_LABEL="NoKSU" ;;
   *)
-    echo "ERROR: Invalid VARIANT=$VARIANT (expected bakasu|sukisu|noksu)" >&2
+    echo "ERROR: Invalid VARIANT=$VARIANT (expected bakasu|kowsu|sukisu|noksu)" >&2
     exit 1
     ;;
 esac
@@ -123,8 +125,6 @@ case "$LTO_MODE" in
 esac
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "gki" ]; then
-# Kernel version from the Makefile (ACK updates change it)
-KV="$(awk '/^VERSION =/{v=$3} /^PATCHLEVEL =/{p=$3} /^SUBLEVEL =/{s=$3} END{print v"."p"."s}' "$COMMON/Makefile")"
 echo "=== Phase 1: Configure GKI ${KV} (VARIANT=$VARIANT, LTO=$LTO_MODE, LOCALVERSION=$LOCALVERSION) ==="
 cp -f "$ASSETS/gki_618.config" "$OUT/.config"
 "$COMMON/scripts/config" --file "$OUT/.config" \
@@ -170,6 +170,13 @@ cp -f "$ASSETS/gki_618.config" "$OUT/.config"
   --enable NETFILTER_XT_TARGET_HL
 
 case "$VARIANT" in
+  kowsu)
+    # KowSU hooks syscalls itself: no SUSFS, no manual hooks
+    "$COMMON/scripts/config" --file "$OUT/.config" \
+      --enable KSU \
+      --disable KSU_DEBUG \
+      --disable KSU_SUSFS
+    ;;
   bakasu|sukisu)
     "$COMMON/scripts/config" --file "$OUT/.config" \
       --enable KSU \

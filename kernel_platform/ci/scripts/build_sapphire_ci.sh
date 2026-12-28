@@ -2,24 +2,46 @@
 # FirstKernel 6.18 for sapphire/sapphiren: full build + AnyKernel3 zip.
 #
 #   WS_ROOT          kernel_platform/ (default: two levels above this script)
-#   VARIANT          sukisu (default) | noksu
+#   VARIANT          kowsu (default) | sukisu | noksu
 #   STAGE            all (default) | gki | modules   (split for GitHub runners)
 #   LTO_MODE         thin (default) | full | none
 #   LOCALVERSION     default: the tree's (-FirstKernel)
 #   SUKISU_REF       SukiSU-Ultra branch/tag/commit (default: main)
+#   KOWSU_REF        KowSU (KOWX712/KernelSU) branch/tag/commit (default: pinned below)
 #   CLANG_BIN KBUILD_TOOLS_BIN MAKE43_BIN   toolchain (see .github/actions)
 set -euo pipefail
 WS_ROOT="${WS_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
 CI_ROOT="$WS_ROOT/ci"; SAPP="$CI_ROOT/sapphire"
 export WS_ROOT CI_ROOT
-export VARIANT="${VARIANT:-sukisu}" STAGE="${STAGE:-all}" LTO_MODE="${LTO_MODE:-thin}"
+export VARIANT="${VARIANT:-kowsu}" STAGE="${STAGE:-all}" LTO_MODE="${LTO_MODE:-thin}"
 export BUILD_JOBS="${BUILD_JOBS:-$(nproc)}"
 export PATH="$CLANG_BIN:$KBUILD_TOOLS_BIN:$MAKE43_BIN:$PATH"
 [ -n "${LOCALVERSION:-}" ] && export LOCALVERSION
 COMMON=$WS_ROOT/common SOC=$WS_ROOT/soc OUT=$WS_ROOT/out-gki V=$WS_ROOT/vendor
 J=$BUILD_JOBS
 
-# ---- KernelSU source: SukiSU-Ultra (main, kprobes) or the tree's BakaSU stub for noksu
+# ---- KernelSU source: KowSU, SukiSU-Ultra, or the tree's BakaSU stub for noksu
+# This tree exports security_*_with_policy() (added for BakaSU's SELinux hiding); KowSU and SukiSU
+# keep static copies with the same names, so give their copies names of their own.
+rename_policy_helpers(){
+  grep -q "security_context_to_sid_with_policy" "$COMMON/security/selinux/include/security.h" || return 0
+  sed -i -E 's/\b(security_(context_to_sid|sid_to_context|compute_av_user)_with_policy)\b/ksu_\1/g' "$1"
+}
+if [ "$VARIANT" = kowsu ]; then
+  # Pinned: manager 3.3.0-101 (32703) is built from this commit, and it supports android17-6.18.
+  KOWSU_REF="${KOWSU_REF:-9e5e33a2767643b63b706f55680cc16f8f4b0ba1}"
+  KS=$WS_ROOT/KowSU
+  if [ ! -d "$KS/kernel" ]; then
+    git init -q "$KS"
+    git -C "$KS" remote add origin https://github.com/KOWX712/KernelSU.git
+    # full history of that commit: the driver's version number is its commit count
+    git -C "$KS" fetch -q origin "$KOWSU_REF"
+    git -C "$KS" checkout -q FETCH_HEAD
+  fi
+  echo "KowSU $(git -C "$KS" log -1 --format=%h), version $((30000 + $(git -C "$KS" rev-list --count HEAD)))"
+  rename_policy_helpers "$KS/kernel/feature/selinux_hide.c"
+  export BAKASU="$KS"
+fi
 if [ "$VARIANT" = sukisu ]; then
   SK=$WS_ROOT/SukiSU-Ultra
   if [ ! -d "$SK/kernel" ]; then
@@ -27,12 +49,7 @@ if [ "$VARIANT" = sukisu ]; then
     git -C "$SK" checkout -q "${SUKISU_REF:-main}"
   fi
   echo "SukiSU-Ultra $(git -C "$SK" describe --tags --always) ($(git -C "$SK" log -1 --format=%h))"
-  # This tree exports security_*_with_policy() (added for BakaSU's SELinux hiding);
-  # SukiSU keeps static copies with the same names, so give its copies their own.
-  if grep -q "security_context_to_sid_with_policy" "$COMMON/security/selinux/include/security.h"; then
-    sed -i -E 's/\b(security_(context_to_sid|sid_to_context|compute_av_user)_with_policy)\b/ksu_\1/g' \
-      "$SK/kernel/feature/selinux_hide.c"
-  fi
+  rename_policy_helpers "$SK/kernel/feature/selinux_hide.c"
   export BAKASU="$SK"
 fi
 
@@ -111,7 +128,7 @@ python3 "$CI_ROOT/scripts/build_vendor_dlkm_ci.py" "${COMMONARGS[@]}" \
 
 step "AnyKernel3 zip"
 KREL=$(cat "$OUT/include/config/kernel.release")
-case "$VARIANT" in sukisu) VL="SukiSU-Ultra" ;; *) VL="NoKSU" ;; esac
+case "$VARIANT" in kowsu) VL="KowSU" ;; sukisu) VL="SukiSU-Ultra" ;; *) VL="NoKSU" ;; esac
 AK=$W/ak3; cp -a "$CI_ROOT/ak3_template" "$AK"; rm -rf "$AK/boot-files" "$AK/banner"
 cp -f "$SAPP/anykernel.sh" "$AK/anykernel.sh"
 sed -i "s|^kernel\.string=.*|kernel.string=${KREL} (${VL}) for sapphire|" "$AK/anykernel.sh"

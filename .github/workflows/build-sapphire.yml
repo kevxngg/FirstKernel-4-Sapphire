@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: "Root: SukiSU-Ultra, no root, or both"
+        description: "Root: KowSU, SukiSU-Ultra, no root, or all three"
         required: true
-        default: sukisu
+        default: kowsu
         type: choice
-        options: [sukisu, noksu, both]
+        options: [kowsu, sukisu, noksu, all]
       sukisu_ref:
         description: "SukiSU-Ultra branch, tag or commit"
         required: true
@@ -35,7 +35,7 @@ jobs:
       - id: m
         run: |
           case "${{ inputs.variant }}" in
-            both) echo 'variants=["sukisu","noksu"]' >> "$GITHUB_OUTPUT" ;;
+            all)  echo 'variants=["kowsu","sukisu","noksu"]' >> "$GITHUB_OUTPUT" ;;
             *)    echo 'variants=["${{ inputs.variant }}"]' >> "$GITHUB_OUTPUT" ;;
           esac
 
