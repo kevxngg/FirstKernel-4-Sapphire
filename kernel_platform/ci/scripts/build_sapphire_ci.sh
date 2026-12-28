@@ -43,7 +43,9 @@ if [ "$VARIANT" = kowsu ]; then
   rename_policy_helpers "$KS/kernel/feature/selinux_hide.c"
   export BAKASU="$KS"
 fi
-# Branch heads, pinned: their android17-6.18 support is newer than their latest release tags.
+# Pinned to the newest source whose KERNEL_SU_UAPI_VERSION equals that of the published manager app
+# (KernelSU-Next v3.4.2: 5, SukiSU v3.0.0: 6, KernelSU v3.3.2 and BakaSU v1.0.0: 7). With another
+# number the app asks for a kernel or app update and stays limited, so move these with the apps.
 # The full history is needed, the drivers derive their version number from it.
 clone_ksu(){ # directory url ref
   if [ ! -d "$1/kernel" ]; then
@@ -55,8 +57,8 @@ clone_ksu(){ # directory url ref
   export BAKASU="$1"
 }
 case "$VARIANT" in
-  sukisu)  clone_ksu "$WS_ROOT/SukiSU-Ultra" https://github.com/SukiSU-Ultra/SukiSU-Ultra.git "${SUKISU_REF:-4d2be9208}" ;;
-  ksunext) clone_ksu "$WS_ROOT/KernelSU-Next" https://github.com/KernelSU-Next/KernelSU-Next.git "${KSUNEXT_REF:-5f62366c8}" ;;
+  sukisu)  clone_ksu "$WS_ROOT/SukiSU-Ultra" https://github.com/SukiSU-Ultra/SukiSU-Ultra.git "${SUKISU_REF:-7e519ec26}" ;;
+  ksunext) clone_ksu "$WS_ROOT/KernelSU-Next" https://github.com/KernelSU-Next/KernelSU-Next.git "${KSUNEXT_REF:-v3.4.2}" ;;
   ksu)     clone_ksu "$WS_ROOT/KernelSU" https://github.com/tiann/KernelSU.git "${KSU_REF:-a3958a6a5}" ;;
   # with SUSFS; the tree's own copy (BakaSU/, 2026-12-04) is only the stub of noksu
   bakasu)  clone_ksu "$WS_ROOT/BakaSU-src" https://github.com/Baka-SU/BakaSU.git "${BAKASU_REF:-177b0144}" ;;
