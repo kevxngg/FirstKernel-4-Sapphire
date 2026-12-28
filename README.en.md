@@ -14,6 +14,8 @@ It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKe
 - `watermark_scale_factor` is never lower than 30. Some ROMs set it to 1, which leaves almost no free memory in reserve: apps then have to wait and the log fills with memory errors.
 
 **Stability**
+- Audio: the file opened by the sound service (`/dev/msm_audio_ion`) is created when the module loads. It used to appear too late: sometimes Android kept waiting for it and the phone took more than 2 minutes to boot.
+- Storage: the internal disks are always detected in the same order. Sometimes they swapped names and Android rebooted itself right after booting (`Checkpoint commit failed`).
 - `rpm_master_stat` is removed: reading its statistics rebooted the test phone, 3 times out of 3.
 - `wlan` and other Qualcomm modules: memory leaks, reference leaks and wrong error checks fixed.
 - `qrtr`: more simultaneous lookups, and waiting programs no longer hang when the table is full.
@@ -40,11 +42,11 @@ The manager is the app that grants root and installs modules. The app and the ke
 | Variant | Manager | Download | Status |
 |---|---|---|---|
 | KowSU | [KowSU](https://github.com/KOWX712/KernelSU) 3.3.2-47 (32814) | [Build 32814](https://github.com/KOWX712/KernelSU/actions/runs/52273005831) (`manager` file, GitHub account needed) or its [Telegram channel](https://t.me/kowsu_build) | Tested on the phone |
-| KernelSU-Next | [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) | [v3.4.2](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | Builds; not tested yet |
-| SukiSU-Ultra | [SukiSU](https://github.com/SukiSU-Nova/SukiSU-Nova) | [v3.0.0](https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0) | Builds; not tested yet |
-| KernelSU | [KernelSU](https://github.com/tiann/KernelSU) | [v3.3.2](https://github.com/tiann/KernelSU/releases/tag/v3.3.2) | Builds; not tested yet |
-| BakaSU, with SUSFS | [BakaSU](https://github.com/Baka-SU/BakaSU) | [v1.0.0](https://github.com/Baka-SU/BakaSU/releases/tag/v1.0.0) | Builds; not tested yet |
-| NoKSU (no root) | None | | Builds; not tested yet |
+| KernelSU-Next | [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) | [v3.4.2](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) | Tested on the phone |
+| SukiSU-Ultra | [SukiSU](https://github.com/SukiSU-Nova/SukiSU-Nova) | [v3.0.0](https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0) | Tested on the phone |
+| KernelSU | [KernelSU](https://github.com/tiann/KernelSU) | [v3.3.2](https://github.com/tiann/KernelSU/releases/tag/v3.3.2) | Tested on the phone |
+| BakaSU, with SUSFS | [BakaSU](https://github.com/Baka-SU/BakaSU) | [v1.0.0](https://github.com/Baka-SU/BakaSU/releases/tag/v1.0.0) | Tested on the phone |
+| NoKSU (no root) | None | | Tested on the phone |
 
 ## How to install
 
@@ -103,7 +105,7 @@ The installer changes the kernel and its modules (`boot`, `vendor_boot` and `ven
 4. **Do not press "Install" inside the manager**: the root is already in the kernel.
 5. Grant root only to apps you trust, in the superuser section.
 
-To change to another variant, install the new kernel and then its manager. You may have to grant the root permissions again.
+To change to another variant, install the new kernel and then its manager. Open the manager once and **reboot again**: after changing root, the modules may not load until the second boot (it happens with KernelSU-Next and SukiSU). You may have to grant the root permissions again.
 
 ### If something fails
 
