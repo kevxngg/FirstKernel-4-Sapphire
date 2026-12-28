@@ -158,6 +158,13 @@ Las dos últimas filas varían entre intentos: significan "la misma fluidez que 
 
 **Sin probar:** llamadas, micrófono, audio por Bluetooth, mando infrarrojo y compartir internet por USB. Tampoco el NFC, porque el teléfono de pruebas no tiene.
 
+## Fallos conocidos
+
+- **NFC en teléfonos que no lo tienen:** el servicio de NFC de la ROM falla una vez en cada arranque. También pasaba con 5.15 y no afecta a nada más.
+- **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
+
+Los fallos ya arreglados están en las notas de cada [versión](../../releases). Si encuentras otro, abre un [issue](../../issues) con tu ROM, la variante de root y los pasos para repetirlo.
+
 ## Cómo compilarlo
 
 Haz un fork, ejecuta [Build FirstKernel-kevxngg 6.18 (sapphire)](../../actions/workflows/build-sapphire.yml) en Actions y elige la variante. Con `all` también sale el zip con todos los root. Tarda alrededor de una hora.

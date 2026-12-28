@@ -158,6 +158,13 @@ The last two rows vary between runs: they mean "the same smoothness as 5.15". Ba
 
 **Not tested:** calls, microphone, Bluetooth audio, IR blaster and USB tethering. NFC has not been tested either: the test phone does not have it.
 
+## Known issues
+
+- **NFC on phones without it:** the ROM's NFC service crashes once on every boot. It also happened on 5.15 and nothing else is affected.
+- **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
+
+Fixed issues are in the notes of each [release](../../releases). If you find another one, open an [issue](../../issues) with your ROM, the root variant and the steps to repeat it.
+
 ## How to build
 
 Fork the repository, run [Build FirstKernel-kevxngg 6.18 (sapphire)](../../actions/workflows/build-sapphire.yml) in Actions and choose the variant. `all` also makes the zip with every root. It takes about an hour.
