@@ -26,7 +26,7 @@ OUT_DIR="${OUT_DIR:-$WS_ROOT/out-release}"
 
 VARIANT="${VARIANT:-bakasu}"
 LTO_MODE="${LTO_MODE:-full}"
-LOCALVERSION="${LOCALVERSION:--Kevxngg}"
+LOCALVERSION="${LOCALVERSION:--FirstKernel-kevxngg}"
 STAGE="${STAGE:-all}"
 # Kernel version from the Makefile (ACK updates change it); both stages check it
 KV="$(awk '/^VERSION =/{v=$3} /^PATCHLEVEL =/{p=$3} /^SUBLEVEL =/{s=$3} END{print v"."p"."s}' "$COMMON/Makefile")"
@@ -107,9 +107,11 @@ case "$VARIANT" in
   bakasu) VAR_LABEL="BakaSU-SUSFS" ;;
   kowsu)  VAR_LABEL="KowSU" ;;
   sukisu) VAR_LABEL="SukiSU-Ultra" ;;
+  ksunext) VAR_LABEL="KernelSU-Next" ;;
+  ksu)    VAR_LABEL="KernelSU" ;;
   noksu)  VAR_LABEL="NoKSU" ;;
   *)
-    echo "ERROR: Invalid VARIANT=$VARIANT (expected bakasu|kowsu|sukisu|noksu)" >&2
+    echo "ERROR: Invalid VARIANT=$VARIANT (expected bakasu|kowsu|ksunext|sukisu|ksu|noksu)" >&2
     exit 1
     ;;
 esac
@@ -170,8 +172,8 @@ cp -f "$ASSETS/gki_618.config" "$OUT/.config"
   --enable NETFILTER_XT_TARGET_HL
 
 case "$VARIANT" in
-  kowsu)
-    # KowSU hooks syscalls itself: no SUSFS, no manual hooks
+  kowsu|ksunext|ksu)
+    # these hook syscalls themselves: no SUSFS, no manual hooks
     "$COMMON/scripts/config" --file "$OUT/.config" \
       --enable KSU \
       --disable KSU_DEBUG \

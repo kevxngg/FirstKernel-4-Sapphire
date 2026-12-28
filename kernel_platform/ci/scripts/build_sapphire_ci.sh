@@ -2,11 +2,11 @@
 # FirstKernel 6.18 for sapphire/sapphiren: full build + AnyKernel3 zip.
 #
 #   WS_ROOT          kernel_platform/ (default: two levels above this script)
-#   VARIANT          kowsu (default) | sukisu | noksu
+#   VARIANT          kowsu (default) | ksunext | sukisu | ksu | noksu
 #   STAGE            all (default) | gki | modules   (split for GitHub runners)
 #   LTO_MODE         thin (default) | full | none
-#   LOCALVERSION     default: the tree's (-Kevxngg)
-#   SUKISU_REF       SukiSU-Ultra branch/tag/commit (default: main)
+#   LOCALVERSION     default: the tree's (-FirstKernel-kevxngg)
+#   SUKISU_REF KSUNEXT_REF KSU_REF   branch/tag/commit (default: pinned below)
 #   KOWSU_REF        KowSU (KOWX712/KernelSU) branch/tag/commit (default: pinned below)
 #   CLANG_BIN KBUILD_TOOLS_BIN MAKE43_BIN   toolchain (see .github/actions)
 set -euo pipefail
@@ -42,16 +42,22 @@ if [ "$VARIANT" = kowsu ]; then
   rename_policy_helpers "$KS/kernel/feature/selinux_hide.c"
   export BAKASU="$KS"
 fi
-if [ "$VARIANT" = sukisu ]; then
-  SK=$WS_ROOT/SukiSU-Ultra
-  if [ ! -d "$SK/kernel" ]; then
-    git clone -q https://github.com/SukiSU-Ultra/SukiSU-Ultra.git "$SK"
-    git -C "$SK" checkout -q "${SUKISU_REF:-main}"
+# Branch heads, pinned: their android17-6.18 support is newer than their latest release tags.
+# The full history is needed, the drivers derive their version number from it.
+clone_ksu(){ # directory url ref
+  if [ ! -d "$1/kernel" ]; then
+    git clone -q "$2" "$1"
+    git -C "$1" checkout -q "$3"
   fi
-  echo "SukiSU-Ultra $(git -C "$SK" describe --tags --always) ($(git -C "$SK" log -1 --format=%h))"
-  rename_policy_helpers "$SK/kernel/feature/selinux_hide.c"
-  export BAKASU="$SK"
-fi
+  echo "$VARIANT: $(git -C "$1" describe --tags --always) ($(git -C "$1" log -1 --format=%h))"
+  rename_policy_helpers "$1/kernel/feature/selinux_hide.c"
+  export BAKASU="$1"
+}
+case "$VARIANT" in
+  sukisu)  clone_ksu "$WS_ROOT/SukiSU-Ultra" https://github.com/SukiSU-Ultra/SukiSU-Ultra.git "${SUKISU_REF:-4d2be9208}" ;;
+  ksunext) clone_ksu "$WS_ROOT/KernelSU-Next" https://github.com/KernelSU-Next/KernelSU-Next.git "${KSUNEXT_REF:-5f62366c8}" ;;
+  ksu)     clone_ksu "$WS_ROOT/KernelSU" https://github.com/tiann/KernelSU.git "${KSU_REF:-a3958a6a5}" ;;
+esac
 
 # ---- GKI + soc + techpacks (the port's pipeline); its tapas zip is skipped
 SKIP_TAPAS_PACKAGE=1 bash "$CI_ROOT/scripts/build_all_ci.sh"
@@ -128,14 +134,14 @@ python3 "$CI_ROOT/scripts/build_vendor_dlkm_ci.py" "${COMMONARGS[@]}" \
 
 step "AnyKernel3 zip"
 KREL=$(cat "$OUT/include/config/kernel.release")
-case "$VARIANT" in kowsu) VL="KowSU" ;; sukisu) VL="SukiSU-Ultra" ;; *) VL="NoKSU" ;; esac
+case "$VARIANT" in kowsu) VL="KowSU" ;; sukisu) VL="SukiSU-Ultra" ;; ksunext) VL="KernelSU-Next" ;; ksu) VL="KernelSU" ;; *) VL="NoKSU" ;; esac
 AK=$W/ak3; cp -a "$CI_ROOT/ak3_template" "$AK"; rm -rf "$AK/boot-files" "$AK/banner"
 cp -f "$SAPP/anykernel.sh" "$AK/anykernel.sh"
 sed -i "s|^kernel\.string=.*|kernel.string=${KREL} (${VL}) for sapphire|" "$AK/anykernel.sh"
 cp -f "$OUT/arch/arm64/boot/Image" "$W/stage1_modules.tar.gz" "$W/vendor_dlkm.img" "$AK/"
 printf '%s\n' "========================================" "  ${KREL}" "  ${VL} - Redmi Note 13 4G (sapphire/sapphiren)" "========================================" > "$AK/banner"
 OUTD=$WS_ROOT/out-release; mkdir -p "$OUTD"
-ZIP="Kevxngg-Kernel-${KREL%%-*}-${VL}-sapphire-$(date -u +%Y%m%d).zip"
+ZIP="FirstKernel-kevxngg-${KREL%%-*}-${VL}-sapphire-$(date -u +%Y%m%d).zip"
 rm -f "$OUTD/$ZIP"; (cd "$AK" && zip -qr9 "$OUTD/$ZIP" . -x '*.git*')
 (cd "$OUTD" && sha256sum "$ZIP" | tee -a SHA256SUMS)
 echo "=== DONE: $OUTD/$ZIP ==="
