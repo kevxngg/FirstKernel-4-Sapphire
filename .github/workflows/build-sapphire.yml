@@ -133,3 +133,28 @@ jobs:
             ws/kernel_platform/out-release/*.zip
             ws/kernel_platform/out-release/SHA256SUMS
           retention-days: 30
+
+  all-in-one:
+    needs: modules
+    if: inputs.variant == 'all'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ws
+          sparse-checkout: kernel_platform/ci/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: FirstKernel-kevxngg-6.18-*-sapphire
+          path: zips
+      - name: One zip with every root
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
+          mkdir out
+          python3 ws/kernel_platform/ci/scripts/make_all_in_one.py out zips/*-kowsu-*/*.zip \
+            $(ls zips/*/*.zip | grep -v -- -kowsu-)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FirstKernel-kevxngg-6.18-all-in-one-sapphire
+          path: out/*
+          retention-days: 30
