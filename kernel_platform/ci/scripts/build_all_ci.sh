@@ -190,11 +190,11 @@ case "$VARIANT" in
       --enable KSU_SUSFS_SUS_KSTAT \
       --enable KSU_SUSFS_SPOOF_UNAME \
       --enable KSU_SUSFS_ENABLE_LOG \
-      --enable KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS \
+      --disable KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS \
       --enable KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
       --enable KSU_SUSFS_OPEN_REDIRECT \
       --enable KSU_SUSFS_SUS_MAP \
-      --disable KSU_SUSFS_PRIORITY_UID_FILTER \
+      --enable KSU_SUSFS_PRIORITY_UID_FILTER \
       --enable KSU_MULTI_MANAGER_SUPPORT
     [ "$VARIANT" = sukisu ] && VAR_LABEL="SukiSU-Ultra" || VAR_LABEL="BakaSU-SUSFS"
     ;;
