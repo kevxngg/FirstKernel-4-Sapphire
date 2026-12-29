@@ -57,6 +57,8 @@ Algunas correcciones vienen de otros forks públicos y se revisaron antes de añ
 ### Fallos conocidos
 
 - **Infrarrojo (mando a distancia):** puede no funcionar con muchos aparatos. El kernel rechaza las señales de más de 4096 bytes, y las de muchos mandos son más largas. Falta un cambio de Xiaomi en el controlador `spidev`.
+- **Compartir internet por USB:** no funciona. La ROM pide al kernel la función USB `gsi.rndis`, y este kernel no la incluye. Compartir por Wi-Fi no usa esa función.
+- **Auriculares USB-C:** puede que no se oigan. La ROM envía ese sonido a través del procesador de audio, y falta el módulo que los conecta (`snd_usb_audio_qmi`).
 - **Versión sin NFC:** algunas ROM intentan iniciar el NFC aunque el teléfono no lo tenga, y ese servicio falla una vez al arrancar. No afecta a nada más.
 - **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
 

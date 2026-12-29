@@ -57,6 +57,8 @@ Some of these fixes come from other public forks and were reviewed before being 
 ### Known issues
 
 - **Infrared (remote control):** it may not work with many devices. The kernel rejects signals longer than 4096 bytes, and those of many remotes are longer. A Xiaomi change is missing in the `spidev` driver.
+- **USB tethering:** it does not work. The ROM asks the kernel for the USB function `gsi.rndis`, which this kernel does not include. Wi-Fi tethering does not use that function.
+- **USB-C headphones:** there may be no sound. The ROM sends that sound through the audio processor, and the module that connects them (`snd_usb_audio_qmi`) is missing.
 - **Version without NFC:** some ROMs try to start NFC even if the phone does not have it, and that service crashes once at boot. Nothing else is affected.
 - **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
 
