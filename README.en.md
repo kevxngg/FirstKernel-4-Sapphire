@@ -45,20 +45,30 @@ CPU and GPU frequencies and the CPU tuning are the original ones.
 - **Cause:** some ROMs set `watermark_scale_factor` to 1, which leaves almost no free memory in reserve.
 - **Fix:** the kernel never lets it go below 30 ([47d81c7](../../commit/47d81c760)).
 
+**The infrared remote control did not send the signals**
+- **What happened:** the phone sent nothing with most remotes.
+- **Cause:** the `spidev` driver rejected signals longer than 4096 bytes, and a normal code takes much more.
+- **Fix:** the emitter accepts signals of up to 256 KB, at the speed the phone expects ([f2865a1](../../commit/f2865a134)).
+
+**Internet could not be shared over USB**
+- **What happened:** after turning it on, the computer got no connection.
+- **Cause:** the ROM asks for the USB function `gsi.rndis`, and the kernel did not have it.
+- **Fix:** RNDIS is enabled and also offered under that name ([1b07d3d](../../commit/1b07d3d12)).
+
 **Other errors fixed in the code**
 - `wlan` and other Qualcomm modules: memory that was never freed and wrong error checks.
 - `qrtr`, which connects the processor with the modem and other components: programs could hang when its lookup table was full. It now takes more lookups and reports when they do not fit.
 - `qseecom` and `mem_buf`: secure memory and version detection failed. The fingerprint and the screen lock depend on them.
 - Touch: a memory overflow in the test files, which any app could also write to.
 - FPC fingerprint: `/sys/android_lcd`, needed by its service, was missing.
+- Temperature: the `thermal_message` files used by the temperature services of the ROM were missing.
+- I2C: the Xiaomi timings for the connection with some chips are back.
 
 Some of these fixes come from other public forks and were reviewed before being added. Their authors are kept in the commit history.
 
 ### Known issues
 
-- **Infrared (remote control):** it may not work with many devices. The kernel rejects signals longer than 4096 bytes, and those of many remotes are longer. A Xiaomi change is missing in the `spidev` driver.
-- **USB tethering:** it does not work. The ROM asks the kernel for the USB function `gsi.rndis`, which this kernel does not include. Wi-Fi tethering does not use that function.
-- **USB-C headphones:** there may be no sound. The ROM sends that sound through the audio processor, and the module that connects them (`snd_usb_audio_qmi`) is missing.
+- **USB-C headphones:** sound is not confirmed yet. The kernel now includes the module that connects them to the audio processor (`snd_usb_audio_qmi`, [14448a7](../../commit/14448a765)). If you have a pair, tell us in an issue.
 - **Version without NFC:** some ROMs try to start NFC even if the phone does not have it, and that service crashes once at boot. Nothing else is affected.
 - **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
 

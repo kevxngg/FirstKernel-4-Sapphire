@@ -45,20 +45,30 @@ Las frecuencias de CPU y GPU y el ajuste del procesador son los originales.
 - **Causa:** algunas ROM ponen `watermark_scale_factor` en 1, y casi no queda memoria libre de reserva.
 - **Arreglo:** el kernel no deja que baje de 30 ([47d81c7](../../commit/47d81c760)).
 
+**El mando a distancia por infrarrojo no enviaba las señales**
+- **Qué pasaba:** el teléfono no enviaba nada con la mayoría de los mandos.
+- **Causa:** el controlador `spidev` rechazaba las señales de más de 4096 bytes, y un código normal ocupa bastante más.
+- **Arreglo:** el emisor admite señales de hasta 256 KB, a la velocidad que espera el teléfono ([f2865a1](../../commit/f2865a134)).
+
+**No se podía compartir internet por USB**
+- **Qué pasaba:** al activarlo, el ordenador no recibía conexión.
+- **Causa:** la ROM pide la función USB `gsi.rndis`, y el kernel no la tenía.
+- **Arreglo:** se activa RNDIS y se ofrece también con ese nombre ([1b07d3d](../../commit/1b07d3d12)).
+
 **Otros errores corregidos en el código**
 - `wlan` y otros módulos de Qualcomm: memoria que no se liberaba y comprobaciones de errores mal hechas.
 - `qrtr`, que comunica el procesador con el módem y otros componentes: los programas podían quedarse bloqueados cuando se llenaba su tabla de consultas. Ahora admite más y avisa si no caben.
 - `qseecom` y `mem_buf`: fallaban la memoria segura y la detección de versión, de las que dependen la huella y el bloqueo de pantalla.
 - Táctil: un desbordamiento de memoria en los archivos de prueba, en los que además podía escribir cualquier app.
 - Huella FPC: faltaba `/sys/android_lcd`, que necesita su servicio.
+- Temperatura: faltaban los archivos de `thermal_message` que usan los servicios de temperatura de la ROM.
+- I2C: se recuperan los tiempos de Xiaomi para la conexión con algunos chips.
 
 Algunas correcciones vienen de otros forks públicos y se revisaron antes de añadirlas. Sus autores se conservan en el historial de commits.
 
 ### Fallos conocidos
 
-- **Infrarrojo (mando a distancia):** puede no funcionar con muchos aparatos. El kernel rechaza las señales de más de 4096 bytes, y las de muchos mandos son más largas. Falta un cambio de Xiaomi en el controlador `spidev`.
-- **Compartir internet por USB:** no funciona. La ROM pide al kernel la función USB `gsi.rndis`, y este kernel no la incluye. Compartir por Wi-Fi no usa esa función.
-- **Auriculares USB-C:** puede que no se oigan. La ROM envía ese sonido a través del procesador de audio, y falta el módulo que los conecta (`snd_usb_audio_qmi`).
+- **Auriculares USB-C:** falta confirmar que se oyen. El kernel ya incluye el módulo que los conecta con el procesador de audio (`snd_usb_audio_qmi`, [14448a7](../../commit/14448a765)). Si tienes unos, cuéntalo en un issue.
 - **Versión sin NFC:** algunas ROM intentan iniciar el NFC aunque el teléfono no lo tenga, y ese servicio falla una vez al arrancar. No afecta a nada más.
 - **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
 
