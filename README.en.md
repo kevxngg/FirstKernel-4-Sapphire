@@ -189,4 +189,4 @@ This kernel exists thanks to the work of:
 
 ## License
 
-GPL-2.0, like the Linux kernel.
+[GPL-2.0](LICENSE), like the Linux kernel.
