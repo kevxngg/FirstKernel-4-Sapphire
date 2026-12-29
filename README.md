@@ -6,7 +6,7 @@ Kernel Linux **6.18.68** para el **Redmi Note 13 4G** (`sapphire` / `sapphiren`,
 
 Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
 
-**Enlaces:** [Descargar](../../releases/latest) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
+**Enlaces:** [Descargar](../../releases) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
 ## Cambios de este fork
 
@@ -79,7 +79,7 @@ Comprueba que los cinco archivos están en el ordenador y no pesan 0. Guarda tam
 
 ### 3. Descarga el kernel
 
-Abre la [última versión](../../releases/latest) y descarga un zip:
+Abre la [última versión](../../releases) y descarga un zip:
 - El que lleva el nombre de tu gestor de root (`NoKSU` es sin root).
 - O el que pone `ALL`, con todos los root en un archivo.
 
