@@ -179,7 +179,13 @@ The scripts are in [`kernel_platform/ci`](kernel_platform/ci), and the versions 
 
 ## Credits
 
-[Angelpro09xd](https://github.com/Angelpro09xd), who adapted the 6.18 kernel and the drivers to sapphire in the FirstKernel project.
+This kernel exists thanks to the work of:
+
+- **Linux and Google:** the base kernel, [Android Common Kernel](https://android.googlesource.com/kernel/common) (`android17-6.18-lts`).
+- **Qualcomm and Xiaomi:** the original source code of the drivers.
+- **[zaneeeene](https://github.com/zaneeeene/android_kernel_618_for_sm6225):** the 6.18 project for the SM6225 processor that CronoXRemix starts from.
+- **[SanketRohilla](https://github.com/SanketRohilla/android_kernel_xiaomi_sm6225_6.18):** CronoXRemix, the 6.18 kernel for the Redmi Note 12 4G, which has the same processor. The Qualcomm base and the build system come from it.
+- **[Angelpro09xd](https://github.com/Angelpro09xd):** FirstKernel. Brought all of that to the Redmi Note 13 4G and ported the drivers specific to this phone.
 
 ## License
 
