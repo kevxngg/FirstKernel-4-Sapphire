@@ -6,25 +6,13 @@ Linux **6.18.68** kernel for the **Redmi Note 13 4G** (`sapphire` / `sapphiren`,
 
 It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, the creator of FirstKernel, who adapted it to 6.18 for this phone. This fork adds fixes and more root options. The original documentation (source layout and drivers) is in [README-FirstKernel.md](README-FirstKernel.md).
 
-**Links:** [Download](../../releases) · [How to install](#how-to-install) · [How to go back](#how-to-go-back) · [Root managers](#root-managers) · [Known issues](#known-issues) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
+**Links:** [Improvements](#improvements) · [Errors found](#errors-found) · [Download](../../releases) · [How to install](#how-to-install) · [How to go back](#how-to-go-back) · [Root managers](#root-managers) · [Known issues](#known-issues) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
-## Changes in this fork
+## Improvements
 
-**Memory**
-- `watermark_scale_factor` is never lower than 30. Some ROMs set it to 1, which leaves almost no free memory in reserve: apps then have to wait and the log fills with memory errors.
-
-**Stability**
-- Audio: the file opened by the sound service (`/dev/msm_audio_ion`) is created when the module loads. It used to appear too late: sometimes Android kept waiting for it and the phone took more than 2 minutes to boot.
-- Storage: the internal disks are always detected in the same order. Sometimes they swapped names and Android rebooted itself right after booting (`Checkpoint commit failed`).
-- `rpm_master_stat` is removed: reading its statistics rebooted the phone.
-- `wlan` and other Qualcomm modules: memory leaks, reference leaks and wrong error checks fixed.
-- `qrtr`: more simultaneous lookups, and waiting programs no longer hang when the table is full.
-- `qseecom` and `mem_buf`: secure memory and version detection fixed. The fingerprint and the screen lock depend on them.
-
-**Display and touch**
-- High brightness levels and dimming of the sapphire panel. The panel tells the Xiaomi display layer when it sleeps, wakes or changes refresh rate.
-- `/sys/android_lcd`, needed by the FPC fingerprint service, is back.
-- Safer touch test files: a memory overflow is fixed and they are no longer writable by every app.
+**Display**
+- High brightness levels and dimming of the sapphire panel.
+- The panel tells the Xiaomi display layer when it sleeps, wakes or changes refresh rate.
 
 **Root and installation**
 - Variants with KowSU, KernelSU-Next, SukiSU, KernelSU, BakaSU and no root.
@@ -33,7 +21,46 @@ It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKe
 
 CPU and GPU frequencies and the CPU tuning are the original ones.
 
+## Errors found
+
+### Fixed
+
+**The phone took more than 2 minutes to boot**
+- **What happened:** on some boots, Android kept waiting for the sound until the system restarted itself internally.
+- **Cause:** the sound service opens the file `/dev/msm_audio_ion` only once, and sometimes it did so a few milliseconds before the file existed.
+- **Fix:** the file is created when the audio module loads, before anything needs it ([b9579b5](../../commit/b9579b56b)).
+
+**The phone rebooted itself right after booting**
+- **What happened:** Android reached the home screen and rebooted shortly after, with the error `Checkpoint commit failed`.
+- **Cause:** the internal disks were all detected at once and sometimes swapped names (`sda`, `sdb`…). Android applied the permissions to the wrong disk and could not confirm the boot.
+- **Fix:** the disks are detected one by one, always in the same order ([746ada1](../../commit/746ada118)).
+
+**Reading some statistics rebooted the phone**
+- **What happened:** the phone rebooted when something read the `rpm_master_stat` statistics.
+- **Cause:** the exact reason is unknown. The module only offers diagnostic counters, and the phone does not need it.
+- **Fix:** the module is removed ([d2db399](../../commit/d2db3991e)).
+
+**Apps had to wait for memory**
+- **What happened:** short waits, and a log full of memory errors.
+- **Cause:** some ROMs set `watermark_scale_factor` to 1, which leaves almost no free memory in reserve.
+- **Fix:** the kernel never lets it go below 30 ([47d81c7](../../commit/47d81c760)).
+
+**Other errors fixed in the code**
+- `wlan` and other Qualcomm modules: memory that was never freed and wrong error checks.
+- `qrtr`, which connects the processor with the modem and other components: programs could hang when its lookup table was full. It now takes more lookups and reports when they do not fit.
+- `qseecom` and `mem_buf`: secure memory and version detection failed. The fingerprint and the screen lock depend on them.
+- Touch: a memory overflow in the test files, which any app could also write to.
+- FPC fingerprint: `/sys/android_lcd`, needed by its service, was missing.
+
 Some of these fixes come from other public forks and were reviewed before being added. Their authors are kept in the commit history.
+
+### Known issues
+
+- **Infrared (remote control):** it may not work with many devices. The kernel rejects signals longer than 4096 bytes, and those of many remotes are longer. A Xiaomi change is missing in the `spidev` driver.
+- **Version without NFC:** some ROMs try to start NFC even if the phone does not have it, and that service crashes once at boot. Nothing else is affected.
+- **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
+
+If you find another one, open an [issue](../../issues) with your ROM, the root variant and the steps to repeat it.
 
 ## Root managers
 
@@ -131,13 +158,6 @@ fastboot reboot
 ```
 
 Restore the five partitions: the kernel and its modules must be of the same version.
-
-## Known issues
-
-- **Version without NFC:** some ROMs try to start NFC even if the phone does not have it, and that service crashes once at boot. Nothing else is affected.
-- **Modules after changing root:** with KernelSU-Next and SukiSU they do not load until the second boot. Open the manager and reboot.
-
-If you find another one, open an [issue](../../issues) with your ROM, the root variant and the steps to repeat it.
 
 ## How to build
 

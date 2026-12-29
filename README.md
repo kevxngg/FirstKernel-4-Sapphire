@@ -6,25 +6,13 @@ Kernel Linux **6.18.68** para el **Redmi Note 13 4G** (`sapphire` / `sapphiren`,
 
 Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
 
-**Enlaces:** [Descargar](../../releases) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
+**Enlaces:** [Mejoras](#mejoras) · [Errores encontrados](#errores-encontrados) · [Descargar](../../releases) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
-## Cambios de este fork
+## Mejoras
 
-**Memoria**
-- `watermark_scale_factor` nunca baja de 30. Algunas ROM lo ponen en 1 y casi no dejan memoria libre de reserva: las apps tienen que esperar y el registro se llena de errores de memoria.
-
-**Estabilidad**
-- Audio: el archivo que abre el servicio de sonido (`/dev/msm_audio_ion`) se crea al cargar el módulo. Antes aparecía demasiado tarde: a veces Android se quedaba esperando y el teléfono tardaba más de 2 minutos en arrancar.
-- Almacenamiento: los discos internos se detectan siempre en el mismo orden. A veces cambiaban de nombre y Android se reiniciaba solo al terminar de arrancar (`Checkpoint commit failed`).
-- Se quita `rpm_master_stat`: leer sus estadísticas reiniciaba el teléfono.
-- `wlan` y otros módulos de Qualcomm: corregidas fugas de memoria y de referencias, y comprobaciones de errores mal hechas.
-- `qrtr`: admite más consultas a la vez, y los programas que esperan ya no se quedan bloqueados cuando la tabla se llena.
-- `qseecom` y `mem_buf`: corregidas la memoria segura y la detección de versión. De ellas dependen la huella y el bloqueo de pantalla.
-
-**Pantalla y táctil**
-- Niveles de brillo alto y atenuación del panel de sapphire. El panel avisa a la capa de pantalla de Xiaomi cuando se apaga, se enciende o cambia de frecuencia.
-- Vuelve `/sys/android_lcd`, que necesita el servicio de huella FPC.
-- Archivos de prueba del táctil más seguros: se corrige un desbordamiento de memoria y ya no puede escribir en ellos cualquier app.
+**Pantalla**
+- Niveles de brillo alto y atenuación del panel de sapphire.
+- El panel avisa a la capa de pantalla de Xiaomi cuando se apaga, se enciende o cambia de frecuencia.
 
 **Root e instalación**
 - Variantes con KowSU, KernelSU-Next, SukiSU, KernelSU, BakaSU y sin root.
@@ -33,7 +21,46 @@ Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKern
 
 Las frecuencias de CPU y GPU y el ajuste del procesador son los originales.
 
+## Errores encontrados
+
+### Arreglados
+
+**El teléfono tardaba más de 2 minutos en arrancar**
+- **Qué pasaba:** en algunos arranques, Android se quedaba esperando al sonido hasta que el sistema se reiniciaba por dentro.
+- **Causa:** el servicio de sonido abre el archivo `/dev/msm_audio_ion` una sola vez, y a veces lo hacía unas milésimas antes de que existiera.
+- **Arreglo:** el archivo se crea al cargar el módulo de audio, antes de que nadie lo necesite ([b9579b5](../../commit/b9579b56b)).
+
+**El teléfono se reiniciaba solo al terminar de arrancar**
+- **Qué pasaba:** Android llegaba a la pantalla de inicio y poco después se reiniciaba, con el error `Checkpoint commit failed`.
+- **Causa:** los discos internos se detectaban todos a la vez y a veces cambiaban de nombre (`sda`, `sdb`…). Android aplicaba los permisos al disco equivocado y no podía confirmar el arranque.
+- **Arreglo:** los discos se detectan uno a uno, siempre en el mismo orden ([746ada1](../../commit/746ada118)).
+
+**Leer unas estadísticas reiniciaba el teléfono**
+- **Qué pasaba:** el teléfono se reiniciaba cuando algo leía las estadísticas de `rpm_master_stat`.
+- **Causa:** no se conoce el motivo exacto. El módulo solo ofrece contadores para diagnóstico y no hace falta para usar el teléfono.
+- **Arreglo:** se quita el módulo ([d2db399](../../commit/d2db3991e)).
+
+**Las apps se quedaban esperando memoria**
+- **Qué pasaba:** pequeñas esperas y el registro lleno de errores de memoria.
+- **Causa:** algunas ROM ponen `watermark_scale_factor` en 1, y casi no queda memoria libre de reserva.
+- **Arreglo:** el kernel no deja que baje de 30 ([47d81c7](../../commit/47d81c760)).
+
+**Otros errores corregidos en el código**
+- `wlan` y otros módulos de Qualcomm: memoria que no se liberaba y comprobaciones de errores mal hechas.
+- `qrtr`, que comunica el procesador con el módem y otros componentes: los programas podían quedarse bloqueados cuando se llenaba su tabla de consultas. Ahora admite más y avisa si no caben.
+- `qseecom` y `mem_buf`: fallaban la memoria segura y la detección de versión, de las que dependen la huella y el bloqueo de pantalla.
+- Táctil: un desbordamiento de memoria en los archivos de prueba, en los que además podía escribir cualquier app.
+- Huella FPC: faltaba `/sys/android_lcd`, que necesita su servicio.
+
 Algunas correcciones vienen de otros forks públicos y se revisaron antes de añadirlas. Sus autores se conservan en el historial de commits.
+
+### Fallos conocidos
+
+- **Infrarrojo (mando a distancia):** puede no funcionar con muchos aparatos. El kernel rechaza las señales de más de 4096 bytes, y las de muchos mandos son más largas. Falta un cambio de Xiaomi en el controlador `spidev`.
+- **Versión sin NFC:** algunas ROM intentan iniciar el NFC aunque el teléfono no lo tenga, y ese servicio falla una vez al arrancar. No afecta a nada más.
+- **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
+
+Si encuentras otro, abre un [issue](../../issues) con tu ROM, la variante de root y los pasos para repetirlo.
 
 ## Gestores de root
 
@@ -131,13 +158,6 @@ fastboot reboot
 ```
 
 Restaura las cinco particiones: el kernel y sus módulos deben ser de la misma versión.
-
-## Fallos conocidos
-
-- **Versión sin NFC:** algunas ROM intentan iniciar el NFC aunque el teléfono no lo tenga, y ese servicio falla una vez al arrancar. No afecta a nada más.
-- **Módulos al cambiar de root:** con KernelSU-Next y SukiSU no cargan hasta el segundo arranque. Abre el gestor y reinicia.
-
-Si encuentras otro, abre un [issue](../../issues) con tu ROM, la variante de root y los pasos para repetirlo.
 
 ## Cómo compilarlo
 
