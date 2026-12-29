@@ -6,7 +6,7 @@ Kernel Linux **6.18.68** para el **Redmi Note 13 4G** (`sapphire` / `sapphiren`,
 
 Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
 
-**Enlaces:** [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
+**Enlaces:** [Descargar](../../releases/latest) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
 ## Cambios de este fork
 
@@ -47,6 +47,90 @@ El gestor es la app con la que das permisos de root e instalas módulos. La app 
 | KernelSU | [KernelSU](https://github.com/tiann/KernelSU) | [v3.3.2](https://github.com/tiann/KernelSU/releases/tag/v3.3.2) |
 | BakaSU, con SUSFS | [BakaSU](https://github.com/Baka-SU/BakaSU) | [v1.0.0](https://github.com/Baka-SU/BakaSU/releases/tag/v1.0.0) |
 | NoKSU (sin root) | Ninguno | |
+
+## Cómo instalarlo
+
+### 1. Qué necesitas
+
+- Un Redmi Note 13 4G (`sapphire` o `sapphiren`) con el **bootloader desbloqueado**.
+- Un **recovery que instale zips**. Por ejemplo, OrangeFox.
+- Un ordenador con [adb y fastboot](https://developer.android.com/tools/releases/platform-tools) y un cable USB.
+- Batería suficiente: mejor por encima del 50 %.
+
+### 2. Haz una copia de seguridad
+
+Entra en el recovery, conecta el teléfono al ordenador y mira qué ranura usas:
+
+```sh
+adb shell getprop ro.boot.slot_suffix
+```
+
+Responde `_a` o `_b`. Con `_b`, guarda estas particiones; si es `_a`, cambia todas las `_b` por `_a`:
+
+```sh
+adb pull /dev/block/by-name/boot_b boot_b.img
+adb pull /dev/block/by-name/vendor_boot_b vendor_boot_b.img
+adb pull /dev/block/by-name/vbmeta_b vbmeta_b.img
+adb pull /dev/block/by-name/vbmeta_system_b vbmeta_system_b.img
+adb pull /dev/block/mapper/vendor_dlkm_b vendor_dlkm_b.img
+```
+
+Comprueba que los cinco archivos están en el ordenador y no pesan 0. Guarda también una copia de tus fotos y archivos.
+
+### 3. Descarga el kernel
+
+Abre la [última versión](../../releases/latest) y descarga un zip:
+- El que lleva el nombre de tu gestor de root (`NoKSU` es sin root).
+- O el que pone `ALL`, con todos los root en un archivo.
+
+### 4. Instala el kernel
+
+1. Copia el zip al teléfono y entra en el recovery.
+2. Elige el zip en el recovery e instálalo.
+3. Si es el de todos los root, aparece un menú:
+   - **Volumen −**: pasa al siguiente.
+   - **Volumen +**: instala el que está marcado.
+   - Si no pulsas nada en 90 segundos, termina **sin cambiar nada**.
+4. Cuando salga `installed. Reboot to system.`, reinicia. El primer arranque puede tardar un poco más.
+
+El instalador cambia el kernel y sus módulos (`boot`, `vendor_boot` y `vendor_dlkm`) y desactiva la verificación en `vbmeta` y `vbmeta_system`. No borra tus datos.
+
+### 5. Instala el gestor de root
+
+1. Descarga el APK de **tu** variante en la [tabla de gestores](#gestores-de-root). Si hay varios archivos, usa el de `arm64-v8a`.
+2. Ábrelo en el teléfono y permite instalar apps de ese origen si Android lo pide.
+3. Abre la app. Debe indicar que está **funcionando**, y la versión del kernel debe ser `6.18.68-FirstKernel-kevxngg`.
+4. **No pulses "Instalar" dentro del gestor**: el root ya va en el kernel.
+5. Da permiso de root solo a las apps en las que confíes, desde la sección de superusuario.
+
+Si cambias de una variante a otra, instala el nuevo kernel y después su gestor. Abre el gestor una vez y **reinicia otra vez**: al cambiar de root, los módulos pueden no cargar hasta el segundo arranque (pasa con KernelSU-Next y SukiSU). Puede que tengas que volver a dar los permisos de root.
+
+### Si algo falla
+
+- **La app pide actualizar el kernel o el gestor:** no coinciden las versiones. Usa las de la tabla.
+- **La app dice que no está instalado:** el gestor no es el de la variante que instalaste.
+- **No arranca:** entra en el bootloader (apagado, mantén volumen − y encendido) y sigue los pasos para volver atrás.
+
+## Cómo volver atrás
+
+Usa la copia del paso 2, siempre de la misma ranura. Con el teléfono en el bootloader:
+
+```sh
+fastboot flash boot_b boot_b.img
+fastboot flash vendor_boot_b vendor_boot_b.img
+fastboot flash vbmeta_b vbmeta_b.img
+fastboot flash vbmeta_system_b vbmeta_system_b.img
+fastboot reboot fastboot
+```
+
+El teléfono pasa a otra pantalla, llamada fastbootd. Allí:
+
+```sh
+fastboot flash vendor_dlkm_b vendor_dlkm_b.img
+fastboot reboot
+```
+
+Restaura las cinco particiones: el kernel y sus módulos deben ser de la misma versión.
 
 ## Fallos conocidos
 
