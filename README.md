@@ -4,7 +4,7 @@
 
 Kernel Linux **6.18.68** para el **Redmi Note 13 4G** (`sapphire` / `sapphiren`, Snapdragon 685).
 
-Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, creador de FirstKernel, que lo adaptó al 6.18 para este teléfono. Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
+Es un fork de [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire), de **[Angelpro09xd](https://github.com/Angelpro09xd)**, que llevó a este teléfono el kernel 6.18 de Android y adaptó sus controladores (carga, batería, táctil y cámara, entre otros). Este fork añade correcciones y más opciones de root. La documentación original (estructura del código y controladores) está en [README-FirstKernel.md](README-FirstKernel.md), en inglés.
 
 **Enlaces:** [Mejoras](#mejoras) · [Errores encontrados](#errores-encontrados) · [Descargar](../../releases) · [Cómo instalarlo](#cómo-instalarlo) · [Cómo volver atrás](#cómo-volver-atrás) · [Gestores de root](#gestores-de-root) · [Fallos conocidos](#fallos-conocidos) · [Proyecto original](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
@@ -179,7 +179,7 @@ Los scripts están en [`kernel_platform/ci`](kernel_platform/ci) y las versiones
 
 ## Créditos
 
-[Angelpro09xd](https://github.com/Angelpro09xd), creador de FirstKernel para sapphire.
+[Angelpro09xd](https://github.com/Angelpro09xd), que adaptó el kernel 6.18 y los controladores a sapphire en el proyecto FirstKernel.
 
 ## Licencia
 

@@ -4,7 +4,7 @@
 
 Linux **6.18.68** kernel for the **Redmi Note 13 4G** (`sapphire` / `sapphiren`, Snapdragon 685).
 
-It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, the creator of FirstKernel, who adapted it to 6.18 for this phone. This fork adds fixes and more root options. The original documentation (source layout and drivers) is in [README-FirstKernel.md](README-FirstKernel.md).
+It is a fork of [FirstKernel-4-Sapphire](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire) by **[Angelpro09xd](https://github.com/Angelpro09xd)**, who brought the Android 6.18 kernel to this phone and ported its drivers (charging, battery, touch and camera, among others). This fork adds fixes and more root options. The original documentation (source layout and drivers) is in [README-FirstKernel.md](README-FirstKernel.md).
 
 **Links:** [Improvements](#improvements) · [Errors found](#errors-found) · [Download](../../releases) · [How to install](#how-to-install) · [How to go back](#how-to-go-back) · [Root managers](#root-managers) · [Known issues](#known-issues) · [Original project](https://github.com/Angelpro09xd/FirstKernel-4-Sapphire)
 
@@ -179,7 +179,7 @@ The scripts are in [`kernel_platform/ci`](kernel_platform/ci), and the versions 
 
 ## Credits
 
-[Angelpro09xd](https://github.com/Angelpro09xd), creator of FirstKernel for sapphire.
+[Angelpro09xd](https://github.com/Angelpro09xd), who adapted the 6.18 kernel and the drivers to sapphire in the FirstKernel project.
 
 ## License
 
